@@ -73,7 +73,7 @@ ELYSIUM_RPC=$ELYSIUM_TESTNET_RPC HYPEREVM_RPC=$HYPEREVM_TESTNET_RPC \
 EXIT=0x... POOL=0x... FILLER_KEY=$DEPLOYER_KEY node relayer/index.js
 ```
 
-Copy `web/config.example.js` to `web/config.js`, fill in `tokenExit` and `tokenPool`, add your token to `tokens`, then `npm run web`.
+Copy `web/config.example.js` to `web/config.js`, fill in `tokenExit` and `tokenPool`, add your token to `tokens`, then `npm run web` and open http://localhost:4173/app.html.
 
 ## 6. The test
 

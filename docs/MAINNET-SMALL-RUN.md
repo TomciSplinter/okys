@@ -56,7 +56,7 @@ If the pool deployment fails for gas, HyperEVM's fast blocks are too small for i
 
 In `web/config.js` set `elysium.chainId` to 99901 and its `rpcUrl` to the Elysium RPC, `hyperevm.chainId` to 999 and its `rpcUrl` to the HyperEVM RPC, and fill in `hypeExit` and `hypePool`. Leave the token addresses empty.
 
-Run it locally with `npm run web` and open http://localhost:4173. Pushing this file to GitHub makes the live app public on Vercel, so wait until after step 8.
+Run it locally with `npm run web` and open http://localhost:4173/app.html. Pushing this file to GitHub makes the live app public on Vercel, so wait until after step 8.
 
 ## 5. Seed the pool
 

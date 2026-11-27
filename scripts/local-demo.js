@@ -4,7 +4,7 @@
 //   terminal 1:  npx hardhat node
 //   terminal 2:  npx hardhat run scripts/local-demo.js --network localhost
 //                node scripts/local-relayer.js
-//   terminal 3:  node scripts/serve.js        then open http://localhost:4173
+//   terminal 3:  node scripts/serve.js        then open http://localhost:4173 and click Open app
 //
 // Uses Hardhat's public test accounts. Never send real funds to them.
 const fs = require("fs");

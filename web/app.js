@@ -1,4 +1,4 @@
-// Okys front end: wires the page to okys-core.js. All chain logic lives in the core.
+// Okys app (app.html): wires the page to okys-core.js. All chain logic lives in the core.
 (function () {
   const cfg = window.OKYS_CONFIG;
   const core = OkysCore.create(ethers, cfg);
@@ -293,20 +293,6 @@
   chips($("exit-token-chips"), $("exit-token-address"), "elysium");
   chips($("earn-token-chips"), $("earn-token-address"), "mirror");
 
-  async function loadStats() {
-    if (!core.has.hype) return;
-    try {
-      const [info, q] = await Promise.all([core.hypePoolInfo(null), core.hypeQuote(ethers.parseEther("1"))]);
-      $("st-pool").textContent = fmt(info.total, 18, 1) + " HYPE";
-      $("st-idle").textContent = fmt(info.idle, 18, 1) + " HYPE";
-      $("st-fee").textContent = Number(q.feeBps) / 100 + "%";
-      $("stats").hidden = false;
-    } catch (e) {}
-  }
-  loadStats();
-  setInterval(loadStats, 15000);
-  $("cta-earn").addEventListener("click", () => showTab("earn"));
-
   $("connect").addEventListener("click", connect);
   $("tab-exit").addEventListener("click", () => showTab("exit"));
   $("tab-earn").addEventListener("click", () => showTab("earn"));
@@ -332,5 +318,9 @@
   if (window.ethereum && window.ethereum.on) {
     window.ethereum.on("accountsChanged", (a) => setAccount(a && a[0]));
   }
+  // app.html#earn opens straight on the Earn tab.
+  const openFromHash = () => { if (location.hash === "#earn") showTab("earn"); else if (location.hash === "#exit") showTab("exit"); };
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
   refreshExit();
 })();

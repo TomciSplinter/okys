@@ -1,4 +1,4 @@
-// Tiny static server for the web app:  node scripts/serve.js   ->  http://localhost:4173
+// Tiny static server for the website:  node scripts/serve.js   ->  http://localhost:4173
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -16,4 +16,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
     res.end(data);
   });
-}).listen(port, "127.0.0.1", () => console.log(`Okys web app: http://localhost:${port}`));
+}).listen(port, "127.0.0.1", () => console.log(`Okys: http://localhost:${port}   (app: http://localhost:${port}/app.html)`));

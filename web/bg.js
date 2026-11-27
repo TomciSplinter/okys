@@ -79,7 +79,10 @@
     const s = Math.max(1.1, Math.min(w, 900) / 420);
     const span = w + 260 * s;
     const cx = w + 130 * s - ((t * 22 + w * 0.25 + 130 * s) % span);
-    const markA = w < 700 ? 0.38 : 1; // on phones the mark sits behind text, so keep it faint
+    // Below the first screen the page is text, so the mark fades out and the field dims.
+    const calm = Math.min(1, (window.scrollY || 0) / (h * 0.6));
+    const markA = (w < 700 ? 0.38 : 1) * (1 - calm); // on phones the mark sits behind text, so keep it faint
+    const fieldA = 0.34 - 0.14 * calm;
     const cy = 84 + 67 * s + Math.sin(t * 0.5) * 10;
 
     for (let r = 0; r < rows; r++) {
@@ -94,7 +97,7 @@
           // Touched by an exit or a ripple: flips to 1 and glows.
           if (ht > 0.35) ch = "1";
           ctx.fillStyle = "rgba(" + (ht > 0.8 ? "214,244,250" : "86,200,222") + "," + Math.min(1, 0.18 + ht * 0.8).toFixed(2) + ")";
-        } else if (m) {
+        } else if (m && markA > 0.02) {
           // A shimmer runs round the mark.
           const ang = Math.atan2(y - cy, x - cx);
           const sh = 0.62 + 0.38 * Math.sin(ang * 2 - t * 2.2);
@@ -105,7 +108,7 @@
           let v = a * 0.6 + b * 0.4;
           v = v < 0.15 ? 0 : (v - 0.15) / 0.85;
           if (v <= 0.02) continue;
-          ctx.fillStyle = "rgba(150,190,200," + (v * 0.34).toFixed(3) + ")";
+          ctx.fillStyle = "rgba(150,190,200," + (v * fieldA).toFixed(3) + ")";
         }
         ctx.fillText(ch, x, y);
       }
@@ -113,7 +116,8 @@
   }
 
   function loop(now) {
-    if (!document.hidden && now - last >= FRAME_MS) {
+    // While the 3D film is pinned over the page it sets __okysBgSlow, and this field idles.
+    if (!document.hidden && now - last >= (window.__okysBgSlow ? 240 : FRAME_MS)) {
       const t = (now - t0) / 1000, dt = Math.min(0.1, t - lastT);
       last = now; lastT = t;
       step(t, dt); draw(now);
