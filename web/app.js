@@ -127,7 +127,7 @@
     note($("exit-note"), "");
     $("exit-balance").textContent = "";
 
-    if (!ready) { go.disabled = true; go.textContent = "Not configured"; return; }
+    if (!ready) { go.disabled = true; go.textContent = "Coming soon"; return; }
     if (state.exitAsset === "token" && !state.exitToken) { go.disabled = true; go.textContent = "Enter a token"; return; }
 
     // Balance line.
@@ -289,9 +289,7 @@
 
   // --------------------------------------------------------------- init
 
-  if (!core.has.hype && !core.has.token) {
-    note($("setup"), "Not set up yet: add your deployed contract addresses to web/config.js, or run the local demo (see README).", "bad");
-  }
+  // No banner when nothing is deployed yet: the buttons say "Coming soon" instead.
   chips($("exit-token-chips"), $("exit-token-address"), "elysium");
   chips($("earn-token-chips"), $("earn-token-address"), "mirror");
 
