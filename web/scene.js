@@ -681,9 +681,16 @@
       }
 
       const view = viewAt(scene.S.w / scene.S.h < 0.9 ? FILM.tall : FILM.wide, shot, t, FILM_FOCUS);
-      if (!reduce) {                                                           // a slow push in while a shot is held
-        let push = 0;
-        for (const h of HOLDS) if (prog >= h[0] && prog <= h[1]) push = ((prog - h[0]) / (h[1] - h[0]) - 0.5) * 2.2;
+      if (!reduce) {
+        // A slow push in while a shot is held: from 1.1 back to 1.1 forward. Each flight
+        // carries it over to the next shot's starting point, so the camera never jumps.
+        let push = 1.1;
+        for (let i = 0; i < HOLDS.length; i++) {
+          const h = HOLDS[i];
+          if (prog > h[1]) continue;
+          push = prog >= h[0] ? ((prog - h[0]) / (h[1] - h[0]) - 0.5) * 2.2 : lerp(1.1, -1.1, ease((prog - HOLDS[i - 1][1]) / (h[0] - HOLDS[i - 1][1])));
+          break;
+        }
         const d = dist(view.at, view.eye);
         for (let k = 0; k < 3; k++) view.eye[k] += ((view.at[k] - view.eye[k]) / d) * push * view.far;
       }
