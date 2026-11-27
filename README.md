@@ -8,6 +8,7 @@ Fast exits from Elysium to HyperEVM. Two independent products in one repo: nativ
 
 - **See it working in two minutes:** [docs/LOCAL-DEMO.md](docs/LOCAL-DEMO.md). Local chain, relayer and web app.
 - **Take it to testnet:** [docs/TESTNET.md](docs/TESTNET.md).
+- **Or run a small private test on mainnet:** [docs/MAINNET-SMALL-RUN.md](docs/MAINNET-SMALL-RUN.md).
 
 | Folder | What is in it |
 | --- | --- |
