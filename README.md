@@ -14,7 +14,7 @@ Fast exits from Elysium to HyperEVM. Two independent products in one repo: nativ
 | --- | --- |
 | `contracts/` | `OkysExit` + `OkysPool` (HYPE), `OkysTokenExit` + `OkysTokenPool` + `OkysReceiver` (tokens) |
 | `relayer/` | Fills exits (`index.js`, `lib.js`); repays pools after the challenge period (`finalize.js`, `settle-token.js`) |
-| `web/` | The website. Static files, no build step. `index.html` is the landing page, with a 3D walkthrough drawn by `story.js`. `app.html` is the app, opened from the Open app button. Chain logic in `okys-core.js`, settings in `config.js` |
+| `web/` | The website. Static files, no build step. `index.html` is the landing page, which opens on a 3D film of how Okys works. `app.html` is the app, opened from the Open app button. Both draw the 3D world with `scene.js`. Chain logic in `okys-core.js`, settings in `config.js` |
 | `scripts/` | Deploy scripts 1 to 6, the local demo, a testnet token helper |
 | `test/` | 46 tests: contracts, relayer, and the web app's logic |
 

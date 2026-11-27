@@ -57,7 +57,6 @@ async function main() {
     contracts: { hypeExit: hypeExit.target, hypePool: hypePool.target, tokenExit: tokenExit.target, tokenPool: tokenPool.target },
     tokens: [{ symbol: "PROBE", elysium: token.target, mirror: mirror.target }],
     slowRoute: "the bridge's challenge period",
-    slowRouteHours: 24,
   };
   fs.writeFileSync(
     path.join(__dirname, "..", "web", "config.js"),

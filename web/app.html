@@ -12,113 +12,155 @@
 <div class="shade" aria-hidden="true"></div>
 <div class="page">
 
-  <header class="wrap">
-    <div class="top">
-      <a class="brand" href="index.html" aria-label="Okys home">
-        <svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true">
-          <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="45" y1="96" x2="179" y2="40"><stop offset="0" stop-color="#2B7396"/><stop offset="1" stop-color="#56C8DE"/></linearGradient></defs>
-          <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="url(#g)" stroke-width="22"/>
-          <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#FFFFFF" stroke-width="22"/>
-        </svg>
-        Okys
-      </a>
-      <nav class="nav" aria-label="Main">
-        <a href="index.html#how">How it works</a>
-        <button class="btn" id="connect" type="button">Connect wallet</button>
-      </nav>
+  <header class="bar">
+    <div class="wrap">
+      <div class="top">
+        <a class="brand" href="index.html" aria-label="Okys home">
+          <svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="45" y1="96" x2="179" y2="40"><stop offset="0" stop-color="#2B7396"/><stop offset="1" stop-color="#56C8DE"/></linearGradient></defs>
+            <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="url(#g)" stroke-width="22"/>
+            <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+          </svg>
+          Okys
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="index.html#how">How it works</a>
+          <button class="btn" id="connect" type="button">Connect wallet</button>
+        </nav>
+      </div>
+      <div class="rule"></div>
     </div>
-    <div class="rule"></div>
   </header>
 
   <main class="wrap app-main">
-    <div class="note bad" id="setup" hidden></div>
+    <div class="app-col">
+      <div class="note bad" id="setup" hidden></div>
 
-    <div class="app">
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tab-exit" aria-selected="true" aria-controls="panel-exit" type="button">Exit</button>
-        <button role="tab" id="tab-earn" aria-selected="false" aria-controls="panel-earn" type="button">Earn</button>
+      <div class="app">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-exit" aria-selected="true" aria-controls="panel-exit" type="button">Exit</button>
+          <button role="tab" id="tab-earn" aria-selected="false" aria-controls="panel-earn" type="button">Earn</button>
+        </div>
+
+        <!-- Exit -->
+        <section id="panel-exit" role="tabpanel" aria-labelledby="tab-exit">
+          <div class="card">
+            <div class="route">
+              <div><span class="label">From</span><b>Elysium</b></div>
+              <span class="way" aria-hidden="true"></span>
+              <div class="to"><span class="label">To</span><b>HyperEVM</b></div>
+            </div>
+
+            <div class="seg" role="group" aria-label="Asset">
+              <button id="exit-hype" aria-pressed="true" type="button">HYPE</button>
+              <button id="exit-token" aria-pressed="false" type="button">Token</button>
+            </div>
+
+            <div id="exit-token-box" hidden>
+              <label for="exit-token-address">Token address on Elysium</label>
+              <input type="text" id="exit-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
+              <div class="chips" id="exit-token-chips"></div>
+              <div class="hint" id="exit-token-hint"></div>
+            </div>
+
+            <div>
+              <label for="exit-amount">You send</label>
+              <div class="field">
+                <input type="text" id="exit-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
+                <button class="btn" id="exit-max" type="button">Max</button>
+              </div>
+              <div class="hint" id="exit-balance"></div>
+            </div>
+
+            <div class="rows idle" id="exit-quote">
+              <div class="row big"><span>You receive</span><strong id="q-payout">–</strong></div>
+              <div class="row"><span>Fee</span><strong id="q-fee">–</strong></div>
+              <div class="row"><span>Arrives</span><strong id="q-eta">–</strong></div>
+            </div>
+            <div class="note" id="exit-note" hidden></div>
+
+            <button class="btn solid lg wide" id="exit-go" type="button" disabled>Enter an amount</button>
+
+            <div id="exit-progress" hidden>
+              <ol class="steps">
+                <li id="s-approve" hidden><span class="dot"></span><span>Approve the token</span></li>
+                <li id="s-sent"><span class="dot"></span><span>Sent on Elysium</span></li>
+                <li id="s-paid"><span class="dot"></span><span id="s-paid-text">Paid on HyperEVM</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="history">
+            <div class="history-head">
+              <h2 class="label">Your exits</h2>
+              <button class="link" id="history-clear" type="button" hidden>Clear list</button>
+            </div>
+            <p class="history-empty" id="history-empty">None yet. Exits you make in this browser are listed here with their status.</p>
+            <ul class="history-list" id="history-list"></ul>
+          </div>
+        </section>
+
+        <!-- Earn -->
+        <section id="panel-earn" role="tabpanel" aria-labelledby="tab-earn" hidden>
+          <div class="card">
+            <div class="route">
+              <div><span class="label">Pool on</span><b>HyperEVM</b></div>
+            </div>
+
+            <div class="seg" role="group" aria-label="Pool">
+              <button id="earn-hype" aria-pressed="true" type="button">HYPE</button>
+              <button id="earn-token" aria-pressed="false" type="button">Token</button>
+            </div>
+
+            <div id="earn-token-box" hidden>
+              <label for="earn-token-address">Mirror token address on HyperEVM</label>
+              <input type="text" id="earn-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
+              <div class="chips" id="earn-token-chips"></div>
+            </div>
+
+            <div class="rows idle" id="earn-stats">
+              <div class="row"><span>Pool size</span><strong id="p-total">–</strong></div>
+              <div class="row"><span>Available</span><strong id="p-idle">–</strong></div>
+              <div class="row"><span>Lent to exits</span><strong id="p-out">–</strong></div>
+              <div class="row big"><span>Your position</span><strong id="p-mine">–</strong></div>
+            </div>
+            <div class="note" id="earn-note" hidden></div>
+
+            <div>
+              <label for="earn-amount">Amount</label>
+              <input type="text" id="earn-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
+              <div class="hint" id="earn-balance"></div>
+            </div>
+            <div class="two">
+              <button class="btn solid lg" id="earn-deposit" type="button" disabled>Deposit</button>
+              <button class="btn lg" id="earn-withdraw" type="button" disabled>Withdraw</button>
+            </div>
+            <div class="hint">Liquidity providers earn the exit fees. Funds lent to exits come back when the bridge repays, so withdrawals can be delayed. If a fill is never repaid, providers take the loss.</div>
+          </div>
+        </section>
       </div>
 
-      <!-- Exit -->
-      <section class="card" id="panel-exit" role="tabpanel" aria-labelledby="tab-exit">
-        <div class="seg" role="group" aria-label="Asset">
-          <button id="exit-hype" aria-pressed="true" type="button">HYPE</button>
-          <button id="exit-token" aria-pressed="false" type="button">Token</button>
-        </div>
-
-        <div id="exit-token-box" hidden>
-          <label for="exit-token-address">Token address on Elysium</label>
-          <input type="text" id="exit-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
-          <div class="chips" id="exit-token-chips"></div>
-          <div class="hint" id="exit-token-hint"></div>
-        </div>
-
-        <div>
-          <label for="exit-amount">Amount</label>
-          <div class="field">
-            <input type="text" id="exit-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
-            <button class="btn" id="exit-max" type="button">Max</button>
-          </div>
-          <div class="hint" id="exit-balance"></div>
-        </div>
-
-        <div class="rows" id="exit-quote" hidden>
-          <div class="row big"><span>You receive on HyperEVM</span><strong id="q-payout"></strong></div>
-          <div class="row"><span>Fee</span><strong id="q-fee"></strong></div>
-          <div class="row"><span>Arrives</span><strong id="q-eta"></strong></div>
-        </div>
-        <div class="note" id="exit-note" hidden></div>
-
-        <button class="btn solid lg wide" id="exit-go" type="button" disabled>Enter an amount</button>
-
-        <div id="exit-progress" hidden>
-          <ol class="steps">
-            <li id="s-approve" hidden><span class="dot"></span><span>Approve the token</span></li>
-            <li id="s-sent"><span class="dot"></span><span>Sent on Elysium</span></li>
-            <li id="s-paid"><span class="dot"></span><span id="s-paid-text">Paid on HyperEVM</span></li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- Earn -->
-      <section class="card" id="panel-earn" role="tabpanel" aria-labelledby="tab-earn" hidden>
-        <div class="seg" role="group" aria-label="Pool">
-          <button id="earn-hype" aria-pressed="true" type="button">HYPE</button>
-          <button id="earn-token" aria-pressed="false" type="button">Token</button>
-        </div>
-
-        <div id="earn-token-box" hidden>
-          <label for="earn-token-address">Mirror token address on HyperEVM</label>
-          <input type="text" id="earn-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
-          <div class="chips" id="earn-token-chips"></div>
-        </div>
-
-        <div class="rows" id="earn-stats" hidden>
-          <div class="row"><span>Pool size</span><strong id="p-total"></strong></div>
-          <div class="row"><span>Available</span><strong id="p-idle"></strong></div>
-          <div class="row"><span>Lent to exits</span><strong id="p-out"></strong></div>
-          <div class="row big"><span>Your position</span><strong id="p-mine"></strong></div>
-        </div>
-        <div class="note" id="earn-note" hidden></div>
-
-        <div>
-          <label for="earn-amount">Amount</label>
-          <input type="text" id="earn-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
-          <div class="hint" id="earn-balance"></div>
-        </div>
-        <div class="two">
-          <button class="btn solid lg" id="earn-deposit" type="button">Deposit</button>
-          <button class="btn lg" id="earn-withdraw" type="button">Withdraw</button>
-        </div>
-        <div class="hint">Liquidity providers earn the exit fees. Funds lent to exits come back when the bridge repays, so withdrawals can be delayed. If a fill is never repaid, providers take the loss.</div>
-      </section>
+      <p class="fine">Unaudited prototype. Use test funds only.</p>
     </div>
 
-    <p class="fine">Unaudited prototype. Use test funds only.</p>
+    <!-- The route view: the same 3D world as the landing page, looking at the pool.
+         It follows the tab. Shown only when WebGL is available. -->
+    <aside class="view" id="view" aria-label="How it works, illustrated">
+      <canvas class="scene-canvas" role="img" aria-label="Animated 3D illustration, not live data. The Okys pool pays out an exit at once; later the funds leave Elysium's bridge and repay the pool."></canvas>
+      <span class="scene-label" data-at="0,5,-58.5" data-acts="0" aria-hidden="true">Okys pool</span>
+      <span class="scene-label" data-at="3.3,4.6,-58.5" data-acts="1" data-side="left" aria-hidden="true">Okys pool</span>
+      <span class="scene-label" data-at="-6.5,2.6,-57" data-acts="0" aria-hidden="true">You</span>
+      <span class="scene-label" data-at="0,3.9,-50.5" data-acts="0,1" aria-hidden="true">Elysium's bridge</span>
+      <div class="view-key">
+        <div data-act="0" class="on"><h3>The pool pays you at once</h3><p>Your own funds follow through Elysium's bridge and repay it later.</p></div>
+        <div data-act="1"><h3>Every repayment leaves a fee</h3><p>It stays in the pool and belongs to the people who fund it.</p></div>
+      </div>
+    </aside>
   </main>
 </div>
 
 <script src="bg.js"></script>
+<script src="scene.js"></script>
 <script src="vendor/ethers.umd.min.js"></script>
 <script src="config.js"></script>
 <script src="okys-core.js"></script>

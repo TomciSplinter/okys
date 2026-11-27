@@ -11,67 +11,64 @@
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="shade" aria-hidden="true"></div>
-<div class="page">
+<div class="page has-film">
 
-  <header class="wrap" id="top">
-    <div class="top">
-      <a class="brand" href="index.html">
-        <svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true">
-          <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="45" y1="96" x2="179" y2="40"><stop offset="0" stop-color="#2B7396"/><stop offset="1" stop-color="#56C8DE"/></linearGradient></defs>
-          <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="url(#g)" stroke-width="22"/>
-          <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#FFFFFF" stroke-width="22"/>
-        </svg>
-        Okys
-      </a>
-      <nav class="nav" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#earn">Earn</a>
-        <a href="#faq">FAQ</a>
-        <a class="btn solid" href="app.html">Open app</a>
-      </nav>
-    </div>
-    <div class="rule"></div>
-
-    <div class="hero">
-      <span class="eyebrow"><i></i>Built for Elysium</span>
-      <h1>Leave Elysium in <em>seconds.</em><br><span class="soft">Not days.</span></h1>
-      <p class="lede">Okys pays you on HyperEVM straight away and waits out the bridge for you. HYPE and Elysium-launched tokens.</p>
-      <div class="cta">
-        <a class="btn solid lg" href="app.html">Open app <span aria-hidden="true">→</span></a>
-        <a class="btn lg" href="#how">How it works</a>
+  <header class="bar">
+    <div class="wrap">
+      <div class="top">
+        <a class="brand" href="index.html">
+          <svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="45" y1="96" x2="179" y2="40"><stop offset="0" stop-color="#2B7396"/><stop offset="1" stop-color="#56C8DE"/></linearGradient></defs>
+            <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="url(#g)" stroke-width="22"/>
+            <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+          </svg>
+          Okys
+        </a>
+        <nav class="nav" aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="#earn">Earn</a>
+          <a href="#faq">FAQ</a>
+          <a class="btn solid" href="app.html">Open app</a>
+        </nav>
       </div>
-      <div class="stats" id="stats" hidden>
-        <div class="stat"><span class="label">HYPE pool</span><b id="st-pool">–</b></div>
-        <div class="stat"><span class="label">Available now</span><b id="st-idle">–</b></div>
-        <div class="stat"><span class="label">Exit fee</span><b id="st-fee">–</b></div>
-      </div>
-    </div>
-    <div class="rule"></div>
-  </header>
-
-  <section class="story" id="how">
-    <div class="wrap story-head">
-      <span class="label">How it works</span>
-      <h2>One step out. <em>Paid at once.</em></h2>
-      <p class="sub">The bridge still takes its time. You just do not wait for it.</p>
       <div class="rule"></div>
     </div>
+  </header>
+
+  <!-- The film. The page opens on the 3D world with the headline over it; scrolling moves
+       the camera through the three steps. Without WebGL this is a plain headline and list. -->
+  <section class="story" id="film">
     <div class="story-run">
       <div class="story-pin">
-        <canvas class="story-canvas" role="img" aria-label="Animated 3D scene. White blocks of funds enter a long tunnel, Elysium's bridge. A signal runs ahead to the Okys pool, which pays out a block at once. Later the white blocks leave the tunnel and refill the pool."></canvas>
-        <span class="story-label wide-only" data-at="0,2.6,4" data-acts="0" aria-hidden="true">You</span>
-        <span class="story-label" data-at="0,6.5,-5.4" data-acts="0" aria-hidden="true">Elysium's bridge</span>
-        <span class="story-label" data-at="0,7.3,-50" data-acts="1" aria-hidden="true">Relayer signal</span>
-        <span class="story-label wide-only" data-at="0,4.3,-40" data-acts="1" aria-hidden="true">Elysium's bridge</span>
-        <span class="story-label" data-at="0,5,-58.5" data-acts="1,2" aria-hidden="true">Okys pool</span>
-        <span class="story-label" data-at="-6.5,2.6,-57" data-acts="1" aria-hidden="true">You</span>
-        <span class="story-label" data-at="0,3.9,-50.5" data-acts="2" aria-hidden="true">Bridge exit</span>
-        <ol class="story-caps">
-          <li class="story-cap on"><span class="n">01</span><h3>Send from Elysium</h3><p>Your funds go into Elysium's own bridge, addressed to the Okys pool.</p></li>
+        <canvas class="scene-canvas" role="img" aria-label="Animated 3D scene. White blocks of funds enter a long tunnel, Elysium's bridge. A signal runs ahead to the Okys pool, which pays out a block at once. Later the white blocks leave the tunnel and refill the pool."></canvas>
+        <span class="scene-label" data-at="-1.7,0.6,4" data-acts="0" data-side="left" aria-hidden="true">Elysium</span>
+        <span class="scene-label" data-at="2.3,1.8,-30" data-acts="0" data-side="right" aria-hidden="true">Elysium's bridge</span>
+        <span class="scene-label" data-at="3.3,2.4,-58.5" data-acts="0" data-side="right" aria-hidden="true">Okys pool</span>
+        <span class="scene-label" data-at="-6.5,0,-55.2" data-acts="0" data-side="below" aria-hidden="true">HyperEVM</span>
+        <span class="scene-label" data-at="0,6.5,-5.4" data-acts="1" aria-hidden="true">Elysium's bridge</span>
+        <span class="scene-label wide-only" data-at="0,2.6,4" data-acts="1" aria-hidden="true">You</span>
+        <span class="scene-label" data-at="0,7.3,-50" data-acts="2" aria-hidden="true">Relayer signal</span>
+        <span class="scene-label wide-only" data-at="0,4.3,-40" data-acts="2" aria-hidden="true">Elysium's bridge</span>
+        <span class="scene-label" data-at="0,5,-58.5" data-acts="2,3" aria-hidden="true">Okys pool</span>
+        <span class="scene-label" data-at="-6.5,2.6,-57" data-acts="2" aria-hidden="true">You</span>
+        <span class="scene-label" data-at="0,3.9,-50.5" data-acts="3" aria-hidden="true">Bridge exit</span>
+
+        <div class="story-hero">
+          <h1>Leave Elysium in <em>seconds.</em><br><span class="soft">Not days.</span></h1>
+          <p class="lede">Okys pays you on HyperEVM at once, then waits out the bridge for you.</p>
+          <div class="cta">
+            <a class="btn solid lg" href="app.html">Open app</a>
+            <a class="btn lg" href="#how">How it works</a>
+          </div>
+        </div>
+
+        <h2 class="story-title">How it works</h2>
+        <ol class="story-caps" id="how">
+          <li class="story-cap"><span class="n">01</span><h3>Send from Elysium</h3><p>Your funds go into Elysium's own bridge, addressed to the Okys pool.</p></li>
           <li class="story-cap"><span class="n">02</span><h3>Get paid on HyperEVM</h3><p>A relayer sees your exit, and the pool pays you within seconds, minus a small fee.</p></li>
           <li class="story-cap"><span class="n">03</span><h3>The pool waits instead</h3><p>When the bridge finally releases your funds, they repay the pool.</p></li>
         </ol>
-        <div class="story-rail" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+        <div class="story-rail" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
     </div>
   </section>
@@ -102,7 +99,12 @@
           <h2>Earn the <em>exit fees.</em></h2>
           <p class="sub">Deposit HYPE or a mirror token on HyperEVM. Every fast exit pays a fee to the pool that funded it.</p>
         </div>
-        <a class="btn" href="app.html#earn">Provide liquidity <span aria-hidden="true">→</span></a>
+        <a class="btn" href="app.html#earn">Provide liquidity</a>
+      </div>
+      <div class="stats" id="stats" hidden>
+        <div class="stat"><span class="label">HYPE pool</span><b id="st-pool">–</b></div>
+        <div class="stat"><span class="label">Available now</span><b id="st-idle">–</b></div>
+        <div class="stat"><span class="label">Exit fee</span><b id="st-fee">–</b></div>
       </div>
       <div class="cells">
         <div class="cell"><span class="label">Yield</span><h3>Paid by real usage</h3><p>Fees come from people exiting, not from token emissions.</p></div>
@@ -126,7 +128,7 @@
 
     <section class="sec end">
       <h2>Skip the <em>wait.</em></h2>
-      <a class="btn solid lg" href="app.html">Open app <span aria-hidden="true">→</span></a>
+      <a class="btn solid lg" href="app.html">Open app</a>
     </section>
     <div class="rule"></div>
 
@@ -138,7 +140,7 @@
 </div>
 
 <script src="bg.js"></script>
-<script src="story.js"></script>
+<script src="scene.js"></script>
 <script src="config.js"></script>
 <script src="landing.js"></script>
 </body>

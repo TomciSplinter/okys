@@ -8,6 +8,7 @@
     account: null, browserProvider: null,
     exitAsset: "hype", exitToken: null, exitQuote: null, busy: false,
     earnAsset: "hype", earnInfo: null,
+    exits: [],
   };
 
   // ------------------------------------------------------------ helpers
@@ -81,6 +82,7 @@
       $("tab-" + t).setAttribute("aria-selected", String(t === which));
       $("panel-" + t).hidden = t !== which;
     }
+    window.dispatchEvent(new CustomEvent("okys:tab", { detail: which }));   // the route view follows
     if (which === "earn") refreshEarn();
   }
   function setSeg(prefix, asset) {
@@ -120,15 +122,23 @@
     refreshExit();
   }
 
+  // The quote rows are always on the form. Until there is a quote they show dashes.
+  function blank(box, ids) {
+    for (const id of ids) $(id).textContent = "–";
+    $(box).classList.add("idle");
+  }
+  const noQuote = () => blank("exit-quote", ["q-payout", "q-fee", "q-eta"]);
+
   async function refreshExit() {
     const go = $("exit-go");
     const ready = state.exitAsset === "hype" ? core.has.hype : core.has.token;
-    $("exit-quote").hidden = true; state.exitQuote = null;
+    state.exitQuote = null;
+    $("exit-quote").classList.add("idle");               // dimmed while a new quote loads
     note($("exit-note"), "");
     $("exit-balance").textContent = "";
 
-    if (!ready) { go.disabled = true; go.textContent = "Coming soon"; return; }
-    if (state.exitAsset === "token" && !state.exitToken) { go.disabled = true; go.textContent = "Enter a token"; return; }
+    if (!ready) { noQuote(); go.disabled = true; go.textContent = "Coming soon"; return; }
+    if (state.exitAsset === "token" && !state.exitToken) { noQuote(); go.disabled = true; go.textContent = "Enter a token"; return; }
 
     // Balance line.
     try {
@@ -143,19 +153,19 @@
     } catch (e) {}
 
     const amount = parse($("exit-amount").value, exitDecimals());
-    if (amount === null || amount === 0n) { go.disabled = true; go.textContent = "Enter an amount"; return; }
+    if (amount === null || amount === 0n) { noQuote(); go.disabled = true; go.textContent = "Enter an amount"; return; }
 
     let q;
     try {
       q = state.exitAsset === "hype" ? await core.hypeQuote(amount) : await core.tokenQuote(state.exitToken, amount);
-    } catch (e) { note($("exit-note"), "Could not get a quote: " + errorText(e), "bad"); go.disabled = true; return; }
+    } catch (e) { noQuote(); note($("exit-note"), "Could not get a quote: " + errorText(e), "bad"); go.disabled = true; return; }
     if (amount !== parse($("exit-amount").value, exitDecimals())) return; // stale
 
     const d = exitDecimals(), sym = exitSymbol();
     $("q-payout").textContent = fmt(q.payout, d) + " " + sym;
     $("q-fee").textContent = fmt(q.fee, d, 6) + " " + sym + " (" + (Number(q.feeBps) / 100) + "%)";
     $("q-eta").textContent = q.fastAvailable ? "In seconds" : "After " + cfg.slowRoute;
-    $("exit-quote").hidden = false;
+    $("exit-quote").classList.remove("idle");
     state.exitQuote = q;
 
     if (q.problem) { note($("exit-note"), q.problem, "bad"); go.disabled = true; go.textContent = "Exit"; return; }
@@ -193,6 +203,8 @@
       }
       step("s-sent", "done"); step("s-paid", "active");
       $("exit-amount").value = "";
+      if (x.kind === "hype") { x.symbol = "HYPE"; x.decimals = 18; }
+      recordExit(x);
       watchExit(x, q);
     } catch (e) {
       $("exit-progress").hidden = true;
@@ -209,6 +221,7 @@
     const timer = setInterval(async () => {
       let status;
       try { status = await core.exitStatus(x); } catch (e) { return; }
+      markExit(x, status);
       if (status === "filled") {
         clearInterval(timer); step("s-paid", "done");
         $("s-paid-text").textContent = "Paid on HyperEVM: " + fmt(BigInt(x.payout), d) + " " + sym + " in " + Math.max(1, Math.round((Date.now() - started) / 1000)) + "s";
@@ -226,11 +239,13 @@
 
   async function refreshEarn() {
     const ready = state.earnAsset === "hype" ? core.has.hype : core.has.token;
-    $("earn-stats").hidden = true; state.earnInfo = null;
+    const noPool = () => blank("earn-stats", ["p-total", "p-idle", "p-out", "p-mine"]);
+    state.earnInfo = null;
+    $("earn-stats").classList.add("idle");
     $("earn-balance").textContent = "";
     note($("earn-note"), "");
     $("earn-deposit").disabled = $("earn-withdraw").disabled = true;
-    if (!ready) return;
+    if (!ready) return noPool();
 
     let info;
     try {
@@ -239,11 +254,11 @@
         if (state.account) info.balance = await core.hyperevm.getBalance(state.account);
       } else {
         const addr = $("earn-token-address").value.trim();
-        if (!OkysCore.isSet(addr)) { if (addr) note($("earn-note"), "That is not a valid address.", "bad"); return; }
+        if (!OkysCore.isSet(addr)) { noPool(); if (addr) note($("earn-note"), "That is not a valid address.", "bad"); return; }
         info = await core.tokenPoolInfo(addr, state.account);
         if (!info.enabled) note($("earn-note"), info.symbol + " is not enabled in the pool yet.", "warn");
       }
-    } catch (e) { note($("earn-note"), "Could not read the pool: " + errorText(e), "bad"); return; }
+    } catch (e) { noPool(); note($("earn-note"), "Could not read the pool: " + errorText(e), "bad"); return; }
 
     state.earnInfo = info;
     const d = info.decimals, sym = " " + info.symbol;
@@ -251,7 +266,7 @@
     $("p-idle").textContent = fmt(info.idle, d) + sym;
     $("p-out").textContent = fmt(info.outstanding, d) + sym;
     $("p-mine").textContent = state.account ? fmt(info.value, d) + sym : "Connect wallet";
-    $("earn-stats").hidden = false;
+    $("earn-stats").classList.remove("idle");
     if (state.account && info.balance !== undefined) $("earn-balance").textContent = "Balance on HyperEVM: " + fmt(info.balance, d) + sym;
     const usable = state.earnAsset === "hype" || info.enabled;
     $("earn-deposit").disabled = state.busy || !usable;
@@ -287,6 +302,72 @@
     }
   }
 
+  // --------------------------------------------------------- your exits
+  // A short list kept in this browser only, so a reload does not lose track of an exit that
+  // is still on its way. It is a convenience: the chain, not this list, is the record.
+
+  const HISTORY_KEY = "okys.exits." + cfg.elysium.chainId;
+  const same = (a, b) => !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
+  const contractFor = (kind) => (kind === "hype" ? cfg.contracts.hypeExit : cfg.contracts.tokenExit);
+
+  function loadExits() {
+    try {
+      const all = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      // Only exits made through the contracts this page is set up for.
+      return Array.isArray(all) ? all.filter((x) => x && x.id && same(x.exit, contractFor(x.kind))) : [];
+    } catch (e) { return []; }
+  }
+  function saveExits() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(state.exits.slice(0, 20))); } catch (e) {}
+  }
+  function recordExit(x) {
+    state.exits.unshift(Object.assign({}, x, { exit: contractFor(x.kind), at: Date.now(), state: "waiting" }));
+    saveExits(); renderExits();
+  }
+  // `status` is what the chain says: waiting | filled | finalized | written off.
+  function markExit(x, status) {
+    const e = state.exits.find((y) => y.kind === x.kind && y.id === x.id && same(y.exit, contractFor(x.kind)));
+    if (!e) return;
+    let next = e.state;
+    if (status === "filled" || status === "written off") next = "paid";
+    else if (status === "finalized" && e.state !== "paid") next = "delivered";
+    if (next !== e.state) { e.state = next; saveExits(); renderExits(); }
+  }
+  function renderExits() {
+    const list = $("history-list");
+    list.textContent = "";
+    $("history-empty").hidden = state.exits.length > 0;
+    $("history-clear").hidden = state.exits.length === 0;
+    const add = (parent, tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; parent.appendChild(n); return n; };
+    for (const e of state.exits) {
+      const li = document.createElement("li");
+      const late = e.state === "waiting" && Date.now() - e.at > 120000;
+      add(li, "span", "x-what", fmt(BigInt(e.amount), e.decimals) + " " + e.symbol);
+      add(li, "span", "x-state" + (e.state !== "waiting" ? " done" : late ? " slow" : ""),
+        e.state === "paid" ? "Paid" : e.state === "delivered" ? "Delivered" : late ? "On the bridge" : "Pending");
+      const when = new Date(e.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const more = add(li, "span", "x-more",
+        (e.state === "paid" ? "Received " + fmt(BigInt(e.payout), e.decimals) + " " + e.symbol + " on HyperEVM"
+          : e.state === "delivered" ? "Arrived in full by the bridge"
+          : late ? "Not filled. Arrives in full after " + cfg.slowRoute
+          : "Waiting for the pool") + " · " + when);
+      if (cfg.elysium.explorer && e.txHash) {
+        more.appendChild(document.createTextNode(" · "));
+        const a = add(more, "a", "", "Transaction");
+        a.href = cfg.elysium.explorer.replace(/\/$/, "") + "/tx/" + e.txHash; a.target = "_blank"; a.rel = "noopener";
+      }
+      list.appendChild(li);
+    }
+  }
+  // Ask the chain about exits that are still waiting. A month-old one is left alone.
+  async function checkExits() {
+    if (document.hidden) return;
+    for (const e of state.exits.filter((x) => x.state === "waiting" && Date.now() - x.at < 30 * 86400000)) {
+      try { markExit(e, await core.exitStatus(e)); } catch (err) {}
+    }
+    renderExits();                                         // also moves "Pending" on to "On the bridge"
+  }
+
   // --------------------------------------------------------------- init
 
   // No banner when nothing is deployed yet: the buttons say "Coming soon" instead.
@@ -312,6 +393,7 @@
     refreshExit();
   });
   $("exit-go").addEventListener("click", doExit);
+  $("history-clear").addEventListener("click", () => { state.exits = []; saveExits(); renderExits(); });
   $("earn-deposit").addEventListener("click", () => doEarn("deposit"));
   $("earn-withdraw").addEventListener("click", () => doEarn("withdraw"));
 
@@ -322,5 +404,9 @@
   const openFromHash = () => { if (location.hash === "#earn") showTab("earn"); else if (location.hash === "#exit") showTab("exit"); };
   window.addEventListener("hashchange", openFromHash);
   openFromHash();
+  state.exits = loadExits();
+  renderExits();
+  checkExits();
+  setInterval(checkExits, 15000);
   refreshExit();
 })();

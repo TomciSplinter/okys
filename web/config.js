@@ -21,9 +21,8 @@ window.OKYS_CONFIG = {
   },
   // Optional shortcuts shown as buttons: [{ symbol, elysium: "0x...", mirror: "0x..." }]
   tokens: [],
-  // How long the normal bridge route takes. Shown next to the quote. Check Elysium's docs.
+  // How long the normal bridge route takes, in words. Shown next to the quote and in the
+  // exit list. Elysium's guide says about 24 hours on mainnet; other sources say 5.5 days.
+  // Check before launch and write the real figure here.
   slowRoute: "the bridge's challenge period",
-  // Length of that wait in hours, for the comparison under the headline. Elysium's guide
-  // says about 24 h on mainnet; other sources say 5.5 days (132). Check before launch.
-  slowRouteHours: 24,
 };

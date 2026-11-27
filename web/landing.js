@@ -1,6 +1,6 @@
 // Landing page extras. The landing page does not load the wallet library. Only if contract
 // addresses are set in config.js does it fetch that library, after the page has settled,
-// to show the live pool numbers under the headline.
+// to show the live pool numbers in the Earn section.
 (function () {
   const cfg = window.OKYS_CONFIG || {}, c = cfg.contracts || {};
   const isSet = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a) && !/^0x0{40}$/.test(a);
