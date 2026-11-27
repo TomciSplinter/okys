@@ -3,119 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Okys · Fast exits from Elysium</title>
+<title>Okys: out of Elysium in seconds</title>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: "Syne"; font-weight: 500; font-display: swap; src: url("vendor/fonts/syne-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Syne"; font-weight: 700; font-display: swap; src: url("vendor/fonts/syne-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Syne"; font-weight: 800; font-display: swap; src: url("vendor/fonts/syne-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("vendor/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("vendor/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+  /* One motif runs through everything: the Okys mark is a ring cut in two with the top
+     half pushed forward. Buttons, the ticket and the headline are all cut the same way. */
   :root {
-    --bg: #050D0F; --panel: rgba(9,24,27,0.86); --panel-2: #10292E; --line: #1D3A40;
-    --text: #F4F8F9; --muted: #9DBBC2; --dim: #6F9099; --accent: #56C8DE; --accent-deep: #2B7396;
+    --abyss: #041013; --deep: #071A1E; --well: #0C262B; --line: #1B3A41; --edge: #2B6676;
+    --foam: #EAF6F7; --mist: #9FBEC5; --dim: #6A8C94; --tide: #56C8DE;
     --ok: #7FE0B0; --warn: #F5C26B; --bad: #FF9B8A;
-    --mono: "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+    --display: "Syne", "Arial Black", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Space Grotesk", system-ui, sans-serif; line-height: 1.5; }
+  body { margin: 0; background: var(--abyss); color: var(--foam); font-family: var(--mono); font-size: 15px; line-height: 1.6; }
   #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,13,15,0) 0%, rgba(5,13,15,0.55) 55%, rgba(5,13,15,0.9) 100%); }
+  .shade { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(4,16,19,0) 0%, rgba(4,16,19,0.5) 50%, rgba(4,16,19,0.92) 100%); }
   .page { position: relative; z-index: 1; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
   button, input { font: inherit; color: inherit; }
-  a { color: var(--accent); } a:hover { color: #9BE4F0; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-
-  /* top bar */
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); text-decoration: none; }
-  .nav { display: flex; align-items: center; gap: 22px; }
-  .nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
-  .nav a:hover { color: var(--text); }
-  @media (max-width: 720px) { .nav a { display: none; } }
-
-  /* buttons */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 4px; border: 1px solid var(--line); background: rgba(9,24,27,0.8); cursor: pointer; font-weight: 500; text-decoration: none; color: var(--text); }
-  .btn:hover { border-color: var(--accent); color: var(--text); }
-  .btn.solid { background: var(--text); color: #061316; border-color: var(--text); font-weight: 700; }
-  .btn.solid:hover { background: var(--accent); border-color: var(--accent); color: #061316; }
-  .btn.primary { width: 100%; min-height: 52px; border: 0; background: var(--accent); color: #04262C; font-weight: 700; font-size: 17px; }
-  .btn.primary:hover { background: #7FE0EE; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* hero */
-  .hero { padding: 150px 0 40px; max-width: 760px; }
-  .eyebrow, .label { font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--dim); }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; background: rgba(9,24,27,0.7); color: var(--muted); }
-  .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-  h1 { font-size: clamp(42px, 8vw, 84px); line-height: 0.98; letter-spacing: -0.035em; margin: 22px 0 0; font-weight: 700; }
-  h1 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--accent); }
-  h1 .soft { color: #6C8A91; }
-  .lede { color: var(--muted); font-size: 18px; max-width: 560px; margin: 22px 0 28px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .stats { display: flex; flex-wrap: wrap; gap: 14px 44px; margin-top: 54px; }
-  .stat b { display: block; font-size: 34px; letter-spacing: -1px; line-height: 1.15; }
-
-  /* sections */
-  section.block { padding: 72px 0 0; }
-  h2 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.05; letter-spacing: -0.03em; margin: 12px 0 10px; }
-  h2 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--accent); }
-  .sub { color: var(--muted); max-width: 600px; margin: 0; }
-  .split { display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-start; }
-  .split > .copy { flex: 1 1 340px; min-width: 0; }
-  .split > .app { flex: 1 1 380px; max-width: 480px; min-width: 0; }
-  .steps3 { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
-  .steps3 li { display: flex; gap: 16px; }
-  .steps3 .n { flex: none; font-family: var(--mono); font-size: 13px; color: var(--accent); padding-top: 4px; }
-  .steps3 strong { display: block; font-size: 18px; }
-  .steps3 span { color: var(--muted); font-size: 15px; }
-  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 28px; }
-  .tile { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 20px; }
-  .tile strong { display: block; font-size: 18px; margin: 10px 0 6px; }
-  .tile p { margin: 0; color: var(--muted); font-size: 15px; }
-  .faq { margin-top: 24px; border-top: 1px solid var(--line); }
-  .faq details { border-bottom: 1px solid var(--line); }
-  .faq summary { cursor: pointer; padding: 18px 0; font-size: 18px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: "+"; font-family: var(--mono); color: var(--accent); }
-  .faq details[open] summary::after { content: "–"; }
-  .faq p { margin: 0 0 18px; color: var(--muted); max-width: 680px; }
-  .closing { margin-top: 80px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 36px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
-  .closing h2 { margin: 0; }
-
-  /* app card */
-  .tabs, .seg { display: flex; gap: 4px; padding: 4px; background: rgba(5,13,15,0.7); border: 1px solid var(--line); border-radius: 6px; }
-  .tabs { margin-bottom: 10px; }
-  .tabs button, .seg button { flex: 1; min-height: 44px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 500; }
-  .tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px; backdrop-filter: blur(6px); }
-  label { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
-  .field { display: flex; gap: 8px; }
-  input[type="text"] { flex: 1; width: 100%; min-width: 0; min-height: 52px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line); background: rgba(5,13,15,0.8); font-size: 18px; }
-  input::placeholder { color: #5E828B; }
-  .hint { font-size: 14px; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .chip { min-height: 36px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-family: var(--mono); font-size: 13px; }
-  .chip:hover { border-color: var(--accent); }
-  .rows { border: 1px solid var(--line); border-radius: 4px; background: rgba(5,13,15,0.8); }
-  .row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 14px; font-size: 15px; }
-  .row + .row { border-top: 1px solid var(--line); }
-  .row span:first-child { color: var(--muted); }
-  .row strong { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
-  .big strong { font-size: 20px; color: var(--accent); }
-  .note { font-size: 14px; border-radius: 4px; padding: 10px 14px; background: var(--panel-2); color: var(--muted); }
-  .note.warn { color: var(--warn); } .note.bad { color: var(--bad); } .note.ok { color: var(--ok); }
-  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--muted); }
-  .steps li.done { color: var(--text); }
-  .dot { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line); }
-  .done .dot { background: var(--ok); border-color: var(--ok); }
-  .active .dot { border-color: var(--accent); border-top-color: transparent; animation: spin 0.9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .active .dot { animation: none; } html { scroll-behavior: auto; } }
-  .two { display: flex; gap: 8px; } .two .btn { flex: 1; }
-  footer { margin-top: 64px; padding: 28px 0 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-  footer p { margin: 0; max-width: 640px; }
+  p { margin: 0; }
+  a { color: var(--tide); }
+  a:hover { color: var(--foam); }
+  a:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--tide); outline-offset: 3px; }
   [hidden] { display: none !important; }
+
+  /* ---- the cut: top half shifted forward by --o, split at --s from the top */
+  .cut {
+    --o: 7px; --s: 50%; --s-in-l: calc(50% + 1px); --s-in-r: calc(50% - 1px);
+    position: relative; isolation: isolate; background: var(--edge);
+    clip-path: polygon(var(--o) 0, 100% 0, 100% var(--s), calc(100% - var(--o)) var(--s), calc(100% - var(--o)) 100%, 0 100%, 0 var(--s), var(--o) var(--s));
+  }
+  .cut::before {
+    content: ""; position: absolute; inset: 1px; z-index: -1; background: var(--deep);
+    clip-path: polygon(var(--o) 0, 100% 0, 100% var(--s-in-r), calc(100% - var(--o)) var(--s-in-r), calc(100% - var(--o)) 100%, 0 100%, 0 var(--s-in-l), var(--o) var(--s-in-l));
+  }
+
+  /* ---- buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
+    border: 0; cursor: pointer; text-decoration: none; white-space: nowrap;
+    font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 0.01em; color: var(--foam);
+    transition: clip-path 0.16s ease-out;
+  }
+  .btn::before { transition: clip-path 0.16s ease-out, background-color 0.16s; }
+  .btn:hover { --o: 0px; color: var(--foam); }           /* the halves snap into line */
+  .btn:hover::before { background: var(--well); }
+  .btn.fill { background: var(--tide); color: #032026; }
+  .btn.fill::before { display: none; }
+  .btn.fill:hover { background: var(--foam); color: #032026; }
+  .btn.wide { width: 100%; min-height: 56px; font-size: 17px; }
+  .btn:disabled { cursor: not-allowed; background: var(--line); color: var(--dim); --o: 7px; }
+  .btn:disabled::before { display: block; background: var(--deep); }
+  .btn:focus-visible { outline: none; }
+  .btn:focus-visible::after { content: ""; position: absolute; inset: 4px 10px; border: 2px solid currentColor; }
+  .mini { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 13px; color: var(--mist); }
+  .mini:hover { border-color: var(--tide); color: var(--foam); }
+  .mini:focus-visible { outline: 2px solid var(--tide); outline-offset: 2px; }
+
+  /* ---- top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--foam); text-decoration: none; }
+  .nav { display: flex; align-items: center; gap: 26px; }
+  .nav a { color: var(--mist); text-decoration: none; font-size: 14px; }
+  .nav a:hover { color: var(--foam); }
+  @media (max-width: 720px) { .nav a { display: none; } .top .btn { padding: 0 16px; font-size: 14px; } .brand { font-size: 21px; } }
+
+  /* ---- hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 56px 0 24px; align-items: start; }
+  @media (min-width: 940px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 64px; padding-top: 84px; } }
+  .lead { container-type: inline-size; min-width: 0; }
+  /* sized from its column, so the widest word always fits */
+  h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(34px, 14cqi, 104px); line-height: 0.92; letter-spacing: -0.04em; }
+  h1 span { display: block; }
+  .slice { position: relative; width: max-content; color: transparent; }
+  .slice::before, .slice::after { content: attr(data-text); position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .slice::before { color: var(--tide); clip-path: inset(-0.2em -0.3em 43% 0); transform: translateX(0.085em); animation: shove 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) 0.25s backwards; }
+  .slice::after { color: var(--foam); clip-path: inset(57% -0.3em -0.3em 0); }
+  @keyframes shove { from { transform: translateX(0); } }
+  .lede { max-width: 46ch; margin-top: 30px; color: var(--mist); font-size: 16px; }
+
+  /* the race: two rows of digits. Okys fills at once, the bridge barely moves */
+  .race { margin-top: 34px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: baseline; font-size: 13px; }
+  .race .who { color: var(--foam); }
+  .race .bar { letter-spacing: 0.06em; color: var(--dim); overflow: hidden; white-space: nowrap; }
+  .race .bar b { font-weight: 500; color: var(--tide); }
+  .race .state { grid-column: 2; color: var(--mist); margin-bottom: 10px; }
+  .race .clock { grid-column: 1 / -1; color: var(--dim); }
+
+  /* ---- the ticket (app) */
+  .ticket { --o: 14px; --s: 68px; --s-in-l: 68px; --s-in-r: 66px; background: linear-gradient(180deg, var(--tide), var(--edge) 68px, var(--line)); }
+  .tabs { display: flex; align-items: center; gap: 26px; height: 68px; padding: 0 22px 0 calc(22px + var(--o)); }
+  .tabs button { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--dim); }
+  .tabs button:hover { color: var(--mist); }
+  .tabs button[aria-selected="true"] { color: var(--foam); box-shadow: inset 0 -3px 0 var(--tide); }
+  .tabs button:focus-visible, .seg button:focus-visible, .chip:focus-visible { outline: 2px solid var(--tide); outline-offset: 3px; }
+  .pane { display: flex; flex-direction: column; gap: 18px; padding: 20px calc(22px + var(--o)) 24px 22px; }
+  .route { display: flex; align-items: center; gap: 12px; color: var(--mist); font-size: 13px; }
+  .route i { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, var(--edge) 0 6px, transparent 6px 12px); }
+  .seg { display: flex; gap: 8px; }
+  .seg button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 14px; color: var(--mist); }
+  .seg button:hover { color: var(--foam); }
+  .seg button[aria-pressed="true"] { border-color: var(--tide); color: var(--tide); background: rgba(86,200,222,0.08); }
+  label { display: block; font-size: 13px; color: var(--dim); margin-bottom: 2px; }
+  .field { display: flex; align-items: flex-end; gap: 10px; border-bottom: 1px solid var(--edge); }
+  .field:focus-within { border-bottom-color: var(--tide); }
+  input[type="text"] { flex: 1; width: 100%; min-width: 0; min-height: 56px; padding: 0; border: 0; background: transparent; }
+  input.amount { font-family: var(--display); font-weight: 700; font-size: 34px; letter-spacing: -0.02em; }
+  input.addr { font-size: 14px; min-height: 48px; }
+  input[type="text"]:focus-visible { outline: none; }
+  input::placeholder { color: #47666E; }
+  .field .mini { margin-bottom: 8px; }
+  .hint { font-size: 13px; color: var(--mist); margin-top: 8px; overflow-wrap: anywhere; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 13px; color: var(--mist); }
+  .chip:hover { border-color: var(--tide); color: var(--foam); }
+  .rows { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px;
+         background: radial-gradient(circle, var(--line) 1px, transparent 1.4px) left bottom 5px / 7px 3px repeat-x; }
+  .row span, .row strong { background: var(--deep); }
+  .row span { color: var(--mist); padding-right: 8px; }
+  .row strong { font-weight: 500; text-align: right; padding-left: 8px; overflow-wrap: anywhere; }
+  .row.big strong { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: var(--tide); }
+  .note { font-size: 13px; padding: 10px 12px; border-left: 2px solid var(--edge); background: var(--well); color: var(--mist); }
+  .note.warn { border-color: var(--warn); color: var(--warn); }
+  .note.bad { border-color: var(--bad); color: var(--bad); }
+  .note.ok { border-color: var(--ok); color: var(--ok); }
+  .tear { height: 1px; margin: 2px calc(-22px - var(--o)) 2px -22px; background: repeating-linear-gradient(90deg, var(--edge) 0 5px, transparent 5px 10px); }
+  .two { display: flex; gap: 10px; }
+  .two .btn { flex: 1; min-height: 56px; }
+  /* progress is told in bits: 0 is pending, 1 is done */
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .steps li { display: flex; gap: 12px; align-items: baseline; font-size: 14px; color: var(--dim); }
+  .steps li.done, .steps li.active { color: var(--foam); }
+  .dot { flex: none; width: 1ch; font-weight: 500; }
+  .dot::before { content: "0"; }
+  .done .dot::before { content: "1"; color: var(--ok); }
+  .active .dot::before { color: var(--tide); animation: flip 0.7s steps(1) infinite; }
+  @keyframes flip { 50% { content: "1"; } }
+
+  /* ---- sections */
+  .block { padding-top: 104px; }
+  h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(32px, 5.6vw, 60px); line-height: 0.98; letter-spacing: -0.035em; max-width: 18ch; }
+  .sub { color: var(--mist); max-width: 54ch; margin-top: 18px; }
+  .path { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px 40px; }
+  .path li { border-top: 1px solid var(--edge); padding-top: 16px; }
+  .path .bit { color: var(--tide); font-size: 13px; }
+  .path strong { display: block; margin: 8px 0 6px; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; }
+  .path p { color: var(--mist); }
+  .earn { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
+  @media (min-width: 940px) { .earn { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 64px; } }
+  .ledger { --o: 14px; --s: 50%; }
+  .ledger .in { padding: 26px calc(22px + var(--o)) 26px calc(22px + var(--o)); display: flex; flex-direction: column; gap: 12px; }
+  .terms { margin: 28px 0 0; display: grid; gap: 18px; }
+  .terms dt { color: var(--foam); }
+  .terms dd { margin: 2px 0 0; color: var(--mist); }
+  .earn .btn { margin-top: 28px; }
+  .faq { margin-top: 36px; border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; padding: 20px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "0"; font-family: var(--mono); font-weight: 500; color: var(--dim); }
+  .faq details[open] summary::after { content: "1"; color: var(--tide); }
+  .faq p { margin: 0 0 22px; color: var(--mist); max-width: 62ch; }
+  footer { margin-top: 104px; padding: 26px 0 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+  footer p { max-width: 70ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .slice::before, .active .dot::before { animation: none; }
+    .btn, .btn::before { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -126,163 +190,161 @@
   <div class="top">
     <a class="brand" href="#top" id="top">
       <svg width="30" height="30" viewBox="0 0 200 200" aria-hidden="true">
-        <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="45" y1="96" x2="179" y2="40"><stop offset="0" stop-color="#2B7396"/><stop offset="1" stop-color="#56C8DE"/></linearGradient></defs>
-        <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="url(#g)" stroke-width="22"/>
-        <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+        <path d="M56 96 A56 56 0 0 1 168 96" fill="none" stroke="#56C8DE" stroke-width="24"/>
+        <path d="M32 104 A56 56 0 0 0 144 104" fill="none" stroke="#EAF6F7" stroke-width="24"/>
       </svg>
       Okys
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#earn-info">Earn</a>
-      <a href="#faq">FAQ</a>
-      <button class="btn" id="connect" type="button">Connect wallet</button>
+      <a href="#path">How it works</a>
+      <a href="#earn">Earn</a>
+      <a href="#faq">Questions</a>
+      <button class="btn cut" id="connect" type="button">Connect wallet</button>
     </nav>
-  </div>
-
-  <div class="hero">
-    <span class="eyebrow"><i></i>Built for Elysium</span>
-    <h1>Leave Elysium in <em>seconds.</em><br><span class="soft">Not days.</span></h1>
-    <p class="lede">Okys pays you on HyperEVM straight away and waits out the bridge for you. HYPE and Elysium-launched tokens.</p>
-    <div class="cta">
-      <a class="btn solid" href="#app">Open app <span aria-hidden="true">→</span></a>
-      <a class="btn" href="#app" id="cta-earn">Provide liquidity</a>
-    </div>
-    <div class="stats" id="stats" hidden>
-      <div class="stat"><span class="label">HYPE pool</span><b id="st-pool">–</b></div>
-      <div class="stat"><span class="label">Available now</span><b id="st-idle">–</b></div>
-      <div class="stat"><span class="label">Exit fee</span><b id="st-fee">–</b></div>
-    </div>
   </div>
 
   <div class="note bad" id="setup" hidden></div>
 
-  <section class="block" id="how">
-    <div class="split">
-      <div class="copy">
-        <span class="label">How it works</span>
-        <h2>One step out. <em>Paid at once.</em></h2>
-        <p class="sub">The bridge still takes its time. You just do not wait for it.</p>
-        <ol class="steps3">
-          <li><span class="n">01</span><div><strong>Send from Elysium</strong><span>Your funds go into Elysium's own bridge, addressed to the Okys pool.</span></div></li>
-          <li><span class="n">02</span><div><strong>Get paid on HyperEVM</strong><span>The pool pays you within seconds, minus a small fee.</span></div></li>
-          <li><span class="n">03</span><div><strong>The pool waits instead</strong><span>When the bridge releases the funds, they repay the pool.</span></div></li>
-        </ol>
+  <div class="hero">
+    <div class="lead">
+      <h1 aria-label="Out in seconds."><span aria-hidden="true">Out in</span><span class="slice" data-text="seconds." aria-hidden="true">seconds.</span></h1>
+      <p class="lede">Leaving Elysium means waiting out the bridge. Okys pays you on HyperEVM now and does the waiting for you.</p>
+      <div class="race" role="img" aria-label="Okys pays within seconds. The bridge takes far longer.">
+        <span class="who">Okys</span><span class="bar" id="race-okys"></span>
+        <span class="state" id="race-okys-t"></span>
+        <span class="who">Bridge</span><span class="bar" id="race-bridge"></span>
+        <span class="state" id="race-bridge-t"></span>
+        <span class="clock" id="race-clock"></span>
       </div>
-      <div class="app" id="app">
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tab-exit" aria-selected="true" aria-controls="panel-exit" type="button">Exit</button>
-    <button role="tab" id="tab-earn" aria-selected="false" aria-controls="panel-earn" type="button">Earn</button>
+    </div>
+
+    <div class="ticket cut" id="app">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-exit" aria-selected="true" aria-controls="panel-exit" type="button">Exit</button>
+        <button role="tab" id="tab-earn" aria-selected="false" aria-controls="panel-earn" type="button">Earn</button>
+      </div>
+
+      <section class="pane" id="panel-exit" role="tabpanel" aria-labelledby="tab-exit">
+        <div class="route"><span>Elysium</span><i></i><span>HyperEVM</span></div>
+        <div class="seg" role="group" aria-label="Asset">
+          <button id="exit-hype" aria-pressed="true" type="button">HYPE</button>
+          <button id="exit-token" aria-pressed="false" type="button">Token</button>
+        </div>
+
+        <div id="exit-token-box" hidden>
+          <label for="exit-token-address">Token address on Elysium</label>
+          <div class="field"><input type="text" class="addr" id="exit-token-address" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+          <div class="chips" id="exit-token-chips"></div>
+          <div class="hint" id="exit-token-hint"></div>
+        </div>
+
+        <div>
+          <label for="exit-amount">Amount</label>
+          <div class="field">
+            <input type="text" class="amount" id="exit-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
+            <button class="mini" id="exit-max" type="button">Max</button>
+          </div>
+          <div class="hint" id="exit-balance"></div>
+        </div>
+
+        <div class="rows" id="exit-quote" hidden>
+          <div class="row big"><span>You receive</span><strong id="q-payout"></strong></div>
+          <div class="row"><span>Fee</span><strong id="q-fee"></strong></div>
+          <div class="row"><span>Arrives</span><strong id="q-eta"></strong></div>
+        </div>
+        <div class="note" id="exit-note" hidden></div>
+
+        <div class="tear" aria-hidden="true"></div>
+        <button class="btn cut fill wide" id="exit-go" type="button" disabled>Enter an amount</button>
+
+        <div id="exit-progress" hidden>
+          <ol class="steps">
+            <li id="s-approve" hidden><span class="dot" aria-hidden="true"></span><span>Approve the token</span></li>
+            <li id="s-sent"><span class="dot" aria-hidden="true"></span><span>Sent on Elysium</span></li>
+            <li id="s-paid"><span class="dot" aria-hidden="true"></span><span id="s-paid-text">Paid on HyperEVM</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="pane" id="panel-earn" role="tabpanel" aria-labelledby="tab-earn" hidden>
+        <div class="route"><span>Your wallet</span><i></i><span>HyperEVM pool</span></div>
+        <div class="seg" role="group" aria-label="Pool">
+          <button id="earn-hype" aria-pressed="true" type="button">HYPE</button>
+          <button id="earn-token" aria-pressed="false" type="button">Token</button>
+        </div>
+
+        <div id="earn-token-box" hidden>
+          <label for="earn-token-address">Mirror token address on HyperEVM</label>
+          <div class="field"><input type="text" class="addr" id="earn-token-address" placeholder="0x…" autocomplete="off" spellcheck="false"></div>
+          <div class="chips" id="earn-token-chips"></div>
+        </div>
+
+        <div class="rows" id="earn-stats" hidden>
+          <div class="row big"><span>Your position</span><strong id="p-mine"></strong></div>
+          <div class="row"><span>Pool size</span><strong id="p-total"></strong></div>
+          <div class="row"><span>Available</span><strong id="p-idle"></strong></div>
+          <div class="row"><span>Lent to exits</span><strong id="p-out"></strong></div>
+        </div>
+        <div class="note" id="earn-note" hidden></div>
+
+        <div>
+          <label for="earn-amount">Amount</label>
+          <div class="field"><input type="text" class="amount" id="earn-amount" inputmode="decimal" placeholder="0.0" autocomplete="off"></div>
+          <div class="hint" id="earn-balance"></div>
+        </div>
+        <div class="tear" aria-hidden="true"></div>
+        <div class="two">
+          <button class="btn cut fill" id="earn-deposit" type="button">Deposit</button>
+          <button class="btn cut" id="earn-withdraw" type="button">Withdraw</button>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <!-- Exit -->
-  <section class="card" id="panel-exit" role="tabpanel" aria-labelledby="tab-exit">
-    <div class="seg" role="group" aria-label="Asset">
-      <button id="exit-hype" aria-pressed="true" type="button">HYPE</button>
-      <button id="exit-token" aria-pressed="false" type="button">Token</button>
-    </div>
+  <section class="block" id="path">
+    <h2>Where your money goes</h2>
+    <p class="sub">The bridge still takes its time. The pool waits for it, so you do not have to.</p>
+    <ol class="path">
+      <li><span class="bit" aria-hidden="true">01</span><strong>You send from Elysium</strong><p>Your funds go into Elysium's own bridge, addressed to the Okys pool.</p></li>
+      <li><span class="bit" aria-hidden="true">10</span><strong>The pool pays you</strong><p>Within seconds you hold the same asset on HyperEVM, minus the fee.</p></li>
+      <li><span class="bit" aria-hidden="true">11</span><strong>The bridge repays the pool</strong><p>When the bridge releases your funds, they go to the pool that paid you.</p></li>
+    </ol>
+  </section>
 
-    <div id="exit-token-box" hidden>
-      <label for="exit-token-address">Token address on Elysium</label>
-      <input type="text" id="exit-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
-      <div class="chips" id="exit-token-chips"></div>
-      <div class="hint" id="exit-token-hint"></div>
-    </div>
-
-    <div>
-      <label for="exit-amount">Amount</label>
-      <div class="field">
-        <input type="text" id="exit-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
-        <button class="btn" id="exit-max" type="button">Max</button>
+  <section class="block" id="earn">
+    <div class="earn">
+      <div>
+        <h2>Fund the exits. Keep the fees.</h2>
+        <p class="sub">Deposit HYPE or a mirror token on HyperEVM. Each fast exit pays a fee to the pool that funded it.</p>
+        <dl class="terms">
+          <div><dt>What you earn</dt><dd>Fees from people exiting. Nothing is paid in emissions.</dd></div>
+          <div><dt>When you can withdraw</dt><dd>Whatever is not lent out. Lent funds return when the bridge repays.</dd></div>
+          <div><dt>What you can lose</dt><dd>If a fill is never repaid, the pool takes the loss, up to a fixed cap.</dd></div>
+        </dl>
+        <a class="btn cut" href="#app" id="cta-earn">Open the Earn tab</a>
       </div>
-      <div class="hint" id="exit-balance"></div>
-    </div>
-
-    <div class="rows" id="exit-quote" hidden>
-      <div class="row big"><span>You receive on HyperEVM</span><strong id="q-payout"></strong></div>
-      <div class="row"><span>Fee</span><strong id="q-fee"></strong></div>
-      <div class="row"><span>Arrives</span><strong id="q-eta"></strong></div>
-    </div>
-    <div class="note" id="exit-note" hidden></div>
-
-    <button class="btn primary" id="exit-go" type="button" disabled>Enter an amount</button>
-
-    <div id="exit-progress" hidden>
-      <ol class="steps">
-        <li id="s-approve" hidden><span class="dot"></span><span>Approve the token</span></li>
-        <li id="s-sent"><span class="dot"></span><span>Sent on Elysium</span></li>
-        <li id="s-paid"><span class="dot"></span><span id="s-paid-text">Paid on HyperEVM</span></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- Earn -->
-  <section class="card" id="panel-earn" role="tabpanel" aria-labelledby="tab-earn" hidden>
-    <div class="seg" role="group" aria-label="Pool">
-      <button id="earn-hype" aria-pressed="true" type="button">HYPE</button>
-      <button id="earn-token" aria-pressed="false" type="button">Token</button>
-    </div>
-
-    <div id="earn-token-box" hidden>
-      <label for="earn-token-address">Mirror token address on HyperEVM</label>
-      <input type="text" id="earn-token-address" placeholder="0x…" autocomplete="off" spellcheck="false">
-      <div class="chips" id="earn-token-chips"></div>
-    </div>
-
-    <div class="rows" id="earn-stats" hidden>
-      <div class="row"><span>Pool size</span><strong id="p-total"></strong></div>
-      <div class="row"><span>Available</span><strong id="p-idle"></strong></div>
-      <div class="row"><span>Lent to exits</span><strong id="p-out"></strong></div>
-      <div class="row big"><span>Your position</span><strong id="p-mine"></strong></div>
-    </div>
-    <div class="note" id="earn-note" hidden></div>
-
-    <div>
-      <label for="earn-amount">Amount</label>
-      <input type="text" id="earn-amount" inputmode="decimal" placeholder="0.0" autocomplete="off">
-      <div class="hint" id="earn-balance"></div>
-    </div>
-    <div class="two">
-      <button class="btn primary" id="earn-deposit" type="button">Deposit</button>
-      <button class="btn" id="earn-withdraw" type="button" style="min-height:52px">Withdraw</button>
-    </div>
-    <div class="hint">Liquidity providers earn the exit fees. Funds lent to exits come back when the bridge repays, so withdrawals can be delayed. If a fill is never repaid, providers take the loss.</div>
-  </section>
-
+      <div class="ledger cut" id="stats" hidden>
+        <div class="in rows">
+          <div class="row big"><span>HYPE pool</span><strong id="st-pool">–</strong></div>
+          <div class="row"><span>Available now</span><strong id="st-idle">–</strong></div>
+          <div class="row"><span>Exit fee</span><strong id="st-fee">–</strong></div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="block" id="earn-info">
-    <span class="label">For liquidity providers</span>
-    <h2>Earn the <em>exit fees.</em></h2>
-    <p class="sub">Deposit HYPE or a mirror token on HyperEVM. Every fast exit pays a fee to the pool that funded it.</p>
-    <div class="grid3">
-      <div class="tile"><span class="label">Yield</span><strong>Paid by real usage</strong><p>Fees come from people exiting, not from token emissions.</p></div>
-      <div class="tile"><span class="label">Liquidity</span><strong>Withdraw what is idle</strong><p>Funds lent to exits come back when the bridge repays, so withdrawals can be delayed.</p></div>
-      <div class="tile"><span class="label">Risk</span><strong>Capped, not zero</strong><p>If a fill is never repaid, providers take the loss, up to a fixed cap per pool.</p></div>
     </div>
   </section>
 
   <section class="block" id="faq">
-    <span class="label">FAQ</span>
-    <h2>Questions, <em>answered.</em></h2>
+    <h2>Before you send anything</h2>
     <div class="faq">
-      <details><summary>What happens if nobody fills my exit?</summary><p>Your funds are already in Elysium's bridge. They arrive on HyperEVM by the normal route, in full and with no fee. The worst case is the normal wait.</p></details>
-      <details><summary>What does it cost?</summary><p>A percentage of the amount, shown before you confirm. Most of it goes to the liquidity providers who fund your exit.</p></details>
-      <details><summary>Which tokens work?</summary><p>HYPE, and tokens launched on Elysium that are set up on its mirror bridge and enabled in the pool. Fee-on-transfer and rebasing tokens are not supported.</p></details>
+      <details><summary>What if nobody fills my exit?</summary><p>Your funds are already in Elysium's bridge. They arrive on HyperEVM by the normal route, in full and with no fee. The worst case is the normal wait.</p></details>
+      <details><summary>What does it cost?</summary><p>A percentage of the amount, shown before you confirm. Most of it goes to the people whose funds paid you.</p></details>
+      <details><summary>Which tokens work?</summary><p>HYPE, and tokens launched on Elysium that are set up on its mirror bridge and enabled in the pool. Fee-on-transfer and rebasing tokens do not work.</p></details>
       <details><summary>Is it audited?</summary><p>No. This is an unaudited prototype. Use test funds only.</p></details>
     </div>
   </section>
 
-  <div class="closing">
-    <h2>Skip the <em>wait.</em></h2>
-    <a class="btn solid" href="#app">Open app <span aria-hidden="true">→</span></a>
-  </div>
-
   <footer>
     <p>Unaudited prototype. Use test funds only. Okys is an independent project and is not affiliated with Kinetiq, Elysium or Hyperliquid.</p>
-    <span>Okys</span>
   </footer>
 </div>
 </div>

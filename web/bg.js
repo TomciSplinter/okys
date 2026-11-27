@@ -39,6 +39,7 @@
     const s = Math.max(1.1, Math.min(w, 900) / 420);
     const span = w + 260 * s;
     const cx = w + 130 * s - ((t * 22 + w * 0.25 + 130 * s) % span); // starts on screen, right of centre
+    const markA = w < 700 ? 0.38 : 1; // on phones the mark sits behind text, so keep it faint
     const cy = 84 + 67 * s + Math.sin(t * 0.5) * 10; // keeps the mark clear of the top bar
 
     for (let r = 0; r < rows; r++) {
@@ -52,8 +53,8 @@
         let v = a * 0.6 + b * 0.4;
         v = v < 0.15 ? 0 : (v - 0.15) / 0.85;
         const m = inMark(x, y, cx, cy, s);
-        if (m === 1) ctx.fillStyle = "rgba(86,200,222," + (0.55 + 0.4 * Math.random()).toFixed(2) + ")";
-        else if (m === 2) ctx.fillStyle = "rgba(235,248,250," + (0.5 + 0.4 * Math.random()).toFixed(2) + ")";
+        if (m === 1) ctx.fillStyle = "rgba(86,200,222," + (markA * (0.55 + 0.4 * Math.random())).toFixed(2) + ")";
+        else if (m === 2) ctx.fillStyle = "rgba(235,248,250," + (markA * (0.5 + 0.4 * Math.random())).toFixed(2) + ")";
         else if (v <= 0.02) continue;
         else ctx.fillStyle = "rgba(150,190,200," + (v * 0.34).toFixed(3) + ")";
         ctx.fillText(digits[i] ? "1" : "0", x, y);

@@ -309,6 +309,30 @@
   setInterval(loadStats, 15000);
   $("cta-earn").addEventListener("click", () => showTab("earn"));
 
+  // The race under the headline: Okys fills at once, the bridge crawls for as long as
+  // the page stays open. Bars are rows of bits, like the background.
+  (function race() {
+    const N = 24, hours = cfg.slowRouteHours || 24, total = hours * 3600, t0 = Date.now();
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bar = (el, p) => {
+      const k = Math.floor(p * N);
+      el.innerHTML = "<b>" + "1".repeat(k) + "</b>" + "0".repeat(N - k);
+    };
+    const ago = (s) => (s < 60 ? Math.floor(s) + " s" : Math.floor(s / 60) + " min " + Math.floor(s % 60) + " s");
+    function tick() {
+      const s = (Date.now() - t0) / 1000;
+      const okys = still ? 1 : Math.min(1, s / 2);
+      bar($("race-okys"), okys);
+      $("race-okys-t").textContent = okys >= 1 ? "paid" : "paying…";
+      const br = Math.min(1, s / total);
+      bar($("race-bridge"), br);
+      $("race-bridge-t").textContent = (br * 100).toFixed(br < 0.1 ? 3 : 1) + "% of about " + hours + " h";
+      $("race-clock").textContent = "You opened this page " + ago(s) + " ago.";
+    }
+    tick();
+    setInterval(tick, still ? 5000 : 250);
+  })();
+
   $("connect").addEventListener("click", connect);
   $("tab-exit").addEventListener("click", () => showTab("exit"));
   $("tab-earn").addEventListener("click", () => showTab("earn"));
